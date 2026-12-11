@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
-import { CustomerApiError, fetchAccountProfile, fetchLatestScore, fetchVehicles, type Vehicle } from '@/api'
+import { CustomerApiError, fetchAccountProfile, fetchDrivingEvents, fetchLatestScore, fetchScoreReports, fetchVehicles, type HistoryRange, type Vehicle } from '@/api'
 
 export type CustomerContext = { accessToken: string; sessionId: string; signOut: () => void }
 
@@ -43,6 +43,28 @@ export function useVehicleScore(vehicleId: string | undefined) {
       return fetchLatestScore(accessToken, vehicleId, signal)
     },
     enabled: Boolean(vehicleId),
+    retry: shouldRetry,
+  })
+}
+
+export function useScoreReports(vehicleId: string, range: HistoryRange, enabled = true) {
+  const { sessionId, accessToken } = useCustomer()
+  return useQuery({
+    queryKey: ['customer', sessionId, 'score-reports', vehicleId, range.from, range.to],
+    queryFn: ({ signal }) => fetchScoreReports(accessToken, vehicleId, range, signal),
+    enabled,
+    staleTime: 60_000,
+    retry: shouldRetry,
+  })
+}
+
+export function useDrivingEvents(vehicleId: string, range: HistoryRange, enabled = true) {
+  const { sessionId, accessToken } = useCustomer()
+  return useQuery({
+    queryKey: ['customer', sessionId, 'events', vehicleId, range.from, range.to],
+    queryFn: ({ signal }) => fetchDrivingEvents(accessToken, vehicleId, range, signal),
+    enabled,
+    staleTime: 60_000,
     retry: shouldRetry,
   })
 }

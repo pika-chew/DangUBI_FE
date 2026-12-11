@@ -8,7 +8,10 @@ export {
   signUp,
 } from '@/api/cognito'
 export { completeLogin, fetchAccountProfile, redirectToLogout, revokeRefreshToken, startLogin, type AuthCredentials, type AuthSession } from '@/api/oauth'
-export { CustomerApiError, fetchLatestScore, fetchVehicleLinkStatus, fetchVehicles, requestVehicleRegistration, type LatestScore, type Vehicle } from '@/api/customer'
+export {
+  CustomerApiError, fetchDrivingEvents, fetchLatestScore, fetchScoreReports, fetchVehicleLinkStatus, fetchVehicles, requestVehicleRegistration,
+  type DrivingEvent, type DrivingEventType, type HistoryRange, type LatestScore, type Vehicle, type VehicleScoreReport,
+} from '@/api/customer'
 export {
   clearStoredSession,
   getStoredSessionId,
