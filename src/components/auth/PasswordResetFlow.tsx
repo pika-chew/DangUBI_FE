@@ -9,7 +9,7 @@ import { AuthField } from '@/components/auth/AuthField'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { AuthComplete, AuthError, AuthHeading, AuthIllustration } from '@/components/auth/AuthMessages'
 import { Button } from '@/components/ui'
-import { authRoutes, passwordMinLength } from '@/constants'
+import { authRoutes, customerRoutes, passwordMinLength } from '@/constants'
 import { authErrorMessage, isVerificationCode } from '@/utils'
 
 type ResetStep = 'request' | 'code' | 'password' | 'complete'
@@ -21,7 +21,7 @@ const titles: Record<ResetStep, string> = {
   complete: '비밀번호 재설정',
 }
 
-export function PasswordResetFlow() {
+export function PasswordResetFlow({ onSignOut }: { onSignOut?: () => void }) {
   const navigate = useNavigate()
   const [step, setStep] = useState<ResetStep>('request')
   const [username, setUsername] = useState('')
@@ -46,7 +46,7 @@ export function PasswordResetFlow() {
     } else if (step === 'code') {
       setCode('')
       setStep('request')
-    } else void navigate(authRoutes.login)
+    } else void navigate(onSignOut ? customerRoutes.profile : authRoutes.login)
   }
 
   const send = useMutation({
@@ -141,7 +141,7 @@ export function PasswordResetFlow() {
           <Button type="submit" className="w-full" disabled={reset.isPending}>{reset.isPending ? '변경 중' : '비밀번호 변경'}</Button>
         </form>
       )}
-      {step === 'complete' && <AuthComplete title="비밀번호가 변경됐어요" description="새 비밀번호로 다시 로그인해 주세요." action="로그인으로 돌아가기" />}
+      {step === 'complete' && <AuthComplete title="비밀번호가 변경됐어요" description="새 비밀번호로 다시 로그인해 주세요." action="로그인으로 돌아가기" onAction={onSignOut} />}
     </AuthLayout>
   )
 }
