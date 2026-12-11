@@ -43,4 +43,6 @@ Cognito 앱 클라이언트에 `<앱 주소>/auth/callback`을 콜백으로, 앱
 - 기존 웹 인증 설정은 Cognito Authorization Code + PKCE를 사용합니다. 점수 조회 스코프는 `customer-scores/read`이고, 차량 등록 라우트가 배포된 환경은 `customer-vehicles/register`도 사용합니다.
 - `POST /me/vehicles`는 요청 본문 없이 `202`와 `requestId`를 반환합니다. 전송을 재시도할 때는 같은 `Idempotency-Key`를 사용합니다. 등록 상태는 `GET /me/vehicle-link-requests/{requestId}`, 차량 목록은 `GET /me/vehicles`에서 조회합니다. 화면은 연결 목록의 `publicId`와 `linkedAt`을 차량 ID와 등록 일시로 표시합니다.
 - 등록 완료는 상태 응답이 `PROCESSED`일 때 표시합니다. 상태가 아직 발행되지 않아 `REQUEST_NOT_FOUND`가 오면 접수 안내와 상태 재조회 버튼을 제공합니다. 차량 목록은 별도로 확인할 수 있습니다. Sync의 기본 등록 상한은 3대이며 대표 차량 저장은 API 계약에 없습니다.
-- 홈과 운전분석 기본 화면은 `GET /me/vehicles/{publicId}/score`의 최신 점수를 표시합니다. 기간별 추이와 이벤트 화면은 후속 단계에서 `/score-reports`와 `/events`에 연결합니다.
+- 홈과 운전분석의 점수 게이지는 `GET /me/vehicles/{publicId}/score`의 최신 점수를 표시합니다. 추이는 `/score-reports`, 이벤트는 `/events`를 조회하며 `nextToken`으로 나머지 결과를 가져옵니다.
+- 기간은 한국 시간 기준 최근 7일, 이번 달, 이번 달을 포함한 3개월·6개월입니다. 추이의 점은 각각 일·주·월 단위의 마지막 산출 점수입니다. 점수가 없는 구간은 비워 둡니다.
+- 급가속·급감속·과속 횟수는 선택 기간의 개별 이벤트를 집계합니다. 변화량과 인사이트는 직전 같은 길이의 기간과 비교하며, 상세 API 지원을 기다리는 동안 최근 이벤트 목록에는 목록 응답에서 확인할 수 있는 정보만 표시합니다.

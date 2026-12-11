@@ -41,7 +41,7 @@ export function HomePanel() {
       {vehicles.isPending && <CustomerFeedback message="등록된 차량을 확인하고 있어요." />}
       {vehicles.isError && <CustomerFeedback error={vehicles.error} message="차량을 불러오지 못했어요." onRetry={() => void vehicles.refetch()} />}
       {vehicles.isSuccess ? (
-        <VehicleScorePanel vehicles={vehicles.data} linkToAnalysis><HomeShortcuts /></VehicleScorePanel>
+        <VehicleScorePanel vehicles={vehicles.data}><HomeShortcuts /></VehicleScorePanel>
       ) : <HomeShortcuts />}
     </>
   )

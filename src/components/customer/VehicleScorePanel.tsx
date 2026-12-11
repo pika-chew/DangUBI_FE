@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Vehicle } from '@/api'
+import eventsIcon from '@/assets/analysis/home-events.svg'
+import chevron from '@/assets/customer/chevron.svg'
 import scoreCar from '@/assets/customer/score-car.svg'
 import scoreChevron from '@/assets/customer/score-chevron.svg'
 import scoreRoad from '@/assets/customer/score-road.svg'
@@ -13,12 +15,13 @@ import { formatDrivingScore } from '@/utils/customer'
 
 const distanceFormat = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 })
 
-export function VehicleScorePanel({ vehicles, linkToAnalysis = false, children }: { vehicles: Vehicle[]; linkToAnalysis?: boolean; children?: ReactNode }) {
+export function VehicleScorePanel({ vehicles, children }: { vehicles: Vehicle[]; children?: ReactNode }) {
   const { selected, select } = useVehicleSelection(vehicles)
   const score = useVehicleScore(selected?.vehicleId)
   if (!selected) return null
 
   const analysisPath = `${customerRoutes.analysis}?${new URLSearchParams({ vehicleId: selected.vehicleId })}`
+  const eventsPath = `${customerRoutes.analysis}?${new URLSearchParams({ vehicleId: selected.vehicleId, tab: 'events' })}`
   const value = score.data?.score
   const distance = score.data?.today?.distanceKm
   const cardStyle = 'relative isolate block min-h-[223px] overflow-hidden rounded-24 bg-hero p-20px text-hero-foreground'
@@ -26,7 +29,7 @@ export function VehicleScorePanel({ vehicles, linkToAnalysis = false, children }
     <>
       <img src={scoreRoad} alt="" className="pointer-events-none absolute -right-[6.43%] top-[24%] -z-10 max-w-none" />
       <img src={scoreCar} alt="" className="pointer-events-none absolute end-40px top-[41%] -z-10" />
-      {linkToAnalysis && <img src={scoreChevron} alt="" className="absolute end-24px top-24px" />}
+      <img src={scoreChevron} alt="" className="absolute end-24px top-24px" />
       <h2 className="text-body-strong text-hero-muted-foreground">내 안전운전 점수</h2>
       {typeof value === 'number' ? <p className="text-display">{formatDrivingScore(value)}점</p> : (
         <p className="mt-12px text-heading-m">{score.isPending ? '점수 확인 중' : score.isError ? '점수를 불러오지 못했어요' : '아직 점수가 없어요'}</p>
@@ -45,9 +48,7 @@ export function VehicleScorePanel({ vehicles, linkToAnalysis = false, children }
           </select>
         </label>
       )}
-      {linkToAnalysis ? (
-        <Link to={analysisPath} className={cn(cardStyle, 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring')}>{scoreCard}</Link>
-      ) : <div className={cardStyle}>{scoreCard}</div>}
+      <Link to={analysisPath} className={cn(cardStyle, 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring')}>{scoreCard}</Link>
       {score.isError && <CustomerFeedback error={score.error} message="점수를 불러오지 못했어요." onRetry={() => void score.refetch()} />}
       {children}
       {score.data && typeof distance === 'number' && (
@@ -59,6 +60,10 @@ export function VehicleScorePanel({ vehicles, linkToAnalysis = false, children }
           </div>
         </Card>
       )}
+      <Link to={eventsPath} className="flex min-h-[62px] items-center gap-12px rounded-14 bg-secondary p-12px text-body-strong text-primary-strong focus-visible:outline-2 focus-visible:outline-ring">
+        <span className="grid size-[33px] shrink-0 place-items-center rounded-10 bg-card"><img src={eventsIcon} alt="" /></span>
+        <span className="grow">최근 운전 이벤트 보기</span><img src={chevron} alt="" />
+      </Link>
     </section>
   )
 }

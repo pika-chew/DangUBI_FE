@@ -7,10 +7,24 @@ type LatestScoreResponse = {
   publicId: string
   reportDate: string
   score: number | null
+  scoreChange?: number
   today?: { distanceKm: number }
 }
 
 export type LatestScore = Omit<LatestScoreResponse, 'publicId'> & { vehicleId: string }
+export type VehicleScoreReport = { reportId: string; reportDate: string; score: number | null }
+export type DrivingEventType = 'ACCEL' | 'BRAKE' | 'OVERSPEED' | 'TURN'
+export type DrivingEvent = {
+  eventId: string
+  type: DrivingEventType
+  startedAt: string
+  endedAt: string
+  overspeedKm?: number
+}
+export type HistoryRange = { from: string; to: string }
+
+type DrivingEventResponse = DrivingEvent & { publicId: string }
+type HistoryResponse<Key extends string, Item> = Record<Key, Item[]> & { nextToken?: string }
 
 type LinkFailure = 'NO_AVAILABLE_VEHICLE' | 'VEHICLE_LIMIT_EXCEEDED'
 
@@ -66,12 +80,74 @@ export async function fetchLatestScore(accessToken: string, vehicleId: string, s
     if (data?.publicId !== vehicleId || typeof data.reportDate !== 'string' ||
         (data.score !== null && !Number.isFinite(data.score))) throw new CustomerApiError('INVALID_RESPONSE')
 
-    const { reportDate, score, today } = data
-    return { vehicleId, reportDate, score, today: Number.isFinite(today?.distanceKm) ? today : undefined }
+    const { reportDate, score, scoreChange, today } = data
+    return {
+      vehicleId, reportDate, score,
+      scoreChange: Number.isFinite(scoreChange) ? scoreChange : undefined,
+      today: Number.isFinite(today?.distanceKm) ? today : undefined,
+    }
   } catch (error) {
     if (error instanceof CustomerApiError && error.code === 'SCORE_NOT_FOUND') return null
     throw error
   }
+}
+
+async function fetchHistory<Key extends string, Item>(
+  accessToken: string,
+  url: string,
+  key: Key,
+  range: HistoryRange,
+  signal: AbortSignal,
+) {
+  const items: Item[] = []
+  const cursors = new Set<string>()
+  let nextToken: string | undefined
+
+  do {
+    signal.throwIfAborted()
+    const data = await customerRequest<HistoryResponse<Key, Item>>(accessToken, {
+      url, params: { ...range, limit: 100, nextToken }, signal,
+    })
+    const page = data?.[key]
+    nextToken = data?.nextToken
+    if (!Array.isArray(page) || (nextToken !== undefined && typeof nextToken !== 'string')) {
+      throw new CustomerApiError('INVALID_RESPONSE')
+    }
+    items.push(...page)
+    if (nextToken) {
+      if (cursors.has(nextToken)) throw new CustomerApiError('INVALID_RESPONSE')
+      cursors.add(nextToken)
+    }
+  } while (nextToken)
+
+  return items
+}
+
+export async function fetchScoreReports(accessToken: string, vehicleId: string, range: HistoryRange, signal: AbortSignal) {
+  const reports = await fetchHistory<'reports', VehicleScoreReport>(accessToken, `/me/vehicles/${encodeURIComponent(vehicleId)}/score-reports`, 'reports', range, signal)
+
+  for (const report of reports) {
+    if (typeof report?.reportId !== 'string' || !report.reportId ||
+        typeof report.reportDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(report.reportDate) ||
+        !Number.isFinite(Date.parse(report.reportDate)) ||
+        (report.score !== null && !Number.isFinite(report.score))) throw new CustomerApiError('INVALID_RESPONSE')
+  }
+
+  return reports
+}
+
+export async function fetchDrivingEvents(accessToken: string, vehicleId: string, range: HistoryRange, signal: AbortSignal): Promise<DrivingEvent[]> {
+  const events = await fetchHistory<'events', DrivingEventResponse>(accessToken, `/me/vehicles/${encodeURIComponent(vehicleId)}/events`, 'events', range, signal)
+
+  return events.map((event) => {
+    if (event?.publicId !== vehicleId || typeof event.eventId !== 'string' || !event.eventId ||
+        !['ACCEL', 'BRAKE', 'OVERSPEED', 'TURN'].includes(event.type) ||
+        !Number.isFinite(Date.parse(event.startedAt)) || !Number.isFinite(Date.parse(event.endedAt)) ||
+        Date.parse(event.endedAt) < Date.parse(event.startedAt)) throw new CustomerApiError('INVALID_RESPONSE')
+
+    const { eventId, type, startedAt, endedAt, overspeedKm } = event
+    return { eventId, type, startedAt, endedAt, overspeedKm: Number.isFinite(overspeedKm) ? overspeedKm : undefined }
+  })
 }
 
 export async function requestVehicleRegistration(accessToken: string, idempotencyKey: string) {
