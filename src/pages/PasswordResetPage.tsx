@@ -1,5 +1,5 @@
 import { PasswordResetFlow } from '@/components/auth'
 
-export function PasswordResetPage() {
-  return <PasswordResetFlow />
+export function PasswordResetPage({ onSignOut }: { onSignOut?: () => void }) {
+  return <PasswordResetFlow onSignOut={onSignOut} />
 }

@@ -31,16 +31,19 @@ type AuthCompleteProps = {
   title: string
   description: string
   action: string
+  onAction?: () => void
 }
 
-export function AuthComplete({ title, description, action }: AuthCompleteProps) {
+export function AuthComplete({ title, description, action, onAction }: AuthCompleteProps) {
   return (
     <div className="flex grow flex-col gap-32px text-center">
       <div className="mt-[clamp(2rem,11dvh,6rem)] grid gap-24px">
         <AuthIllustration icon={checkIcon} />
         <AuthHeading title={title}>{description}</AuthHeading>
       </div>
-      <Button asChild className="mt-auto w-full"><Link to={authRoutes.login} replace>{action}</Link></Button>
+      {onAction ? <Button onClick={onAction} className="mt-auto w-full">{action}</Button> : (
+        <Button asChild className="mt-auto w-full"><Link to={authRoutes.login} replace>{action}</Link></Button>
+      )}
     </div>
   )
 }

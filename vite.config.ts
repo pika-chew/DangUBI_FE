@@ -1,10 +1,24 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
+function customerApiProxy(mode: string) {
+  const target = loadEnv(mode, '.', 'CUSTOMER_API_PROXY_TARGET').CUSTOMER_API_PROXY_TARGET?.trim()
+  if (!target) return undefined
+
+  return {
+    '^/customer-api(?:/|$)': {
+      target,
+      changeOrigin: true,
+      rewrite: (path: string) => path.replace(/^\/customer-api(?=\/|$)/, ''),
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => ({
   resolve: { tsconfigPaths: true },
+  server: { proxy: customerApiProxy(mode) },
   plugins: [
     react(),
     tailwindcss(),
@@ -38,4 +52,4 @@ export default defineConfig({
       },
     }),
   ],
-})
+}))
