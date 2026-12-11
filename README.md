@@ -1,17 +1,17 @@
 # 당보유 모바일 웹
 
-React, TypeScript, Vite로 만든 당보유 PWA입니다. Node.js 24를 권장합니다.
+React, TypeScript, Vite로 만든 당보유 PWA입니다. Node.js 24와 pnpm 9.13.2를 사용합니다.
 
 ```sh
 nvm install
 nvm use
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-`npm run lint`는 ESLint를 실행하고 `npm run build`는 TypeScript 검사와 프로덕션 빌드를 실행합니다.
+`pnpm lint`는 ESLint를 실행하고 `pnpm build`는 TypeScript 검사와 프로덕션 빌드를 실행합니다.
 
-PWA는 `npm run build` 후 `npm run preview`로 확인합니다. 서비스 워커는 프로덕션 빌드에서 등록되며, 브라우저에서 `localhost` 또는 HTTPS가 필요합니다. `public/icons/`는 초기 설치 확인용 아이콘입니다. 디자인 적용 때 Figma의 최신 로고로 교체합니다.
+PWA는 `pnpm build` 후 `pnpm preview`로 확인합니다. 서비스 워커는 프로덕션 빌드에서 등록되며, 브라우저에서 `localhost` 또는 HTTPS가 필요합니다. `public/icons/`는 초기 설치 확인용 아이콘입니다. 디자인 적용 때 Figma의 최신 로고로 교체합니다.
 
 Workbox가 취약점이 수정된 `glob`을 사용하도록 버전을 보정했습니다. Workbox에서 수정 버전을 직접 사용하면 보정을 제거합니다.
 
