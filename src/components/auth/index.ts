@@ -1,3 +1,5 @@
 export { AuthLayout } from '@/components/auth/AuthLayout'
+export { AuthSessionStatus } from '@/components/auth/AuthSessionStatus'
+export { LoginPanel } from '@/components/auth/LoginPanel'
 export { PasswordResetFlow } from '@/components/auth/PasswordResetFlow'
 export { SignupFlow } from '@/components/auth/SignupFlow'
