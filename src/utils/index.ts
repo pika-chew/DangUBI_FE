@@ -14,3 +14,5 @@ const merge = extendTailwindMerge({
 export function cn(...values: ClassValue[]) {
   return merge(clsx(values))
 }
+
+export { authErrorMessage, isVerificationCode } from '@/utils/auth'
