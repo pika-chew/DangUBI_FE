@@ -7,7 +7,8 @@ export {
   sendResetCode,
   signUp,
 } from '@/api/cognito'
-export { completeLogin, redirectToLogout, revokeRefreshToken, startLogin, type AuthCredentials, type AuthSession } from '@/api/oauth'
+export { completeLogin, fetchAccountProfile, redirectToLogout, revokeRefreshToken, startLogin, type AuthCredentials, type AuthSession } from '@/api/oauth'
+export { CustomerApiError, fetchLatestScore, fetchVehicleLinkStatus, fetchVehicles, requestVehicleRegistration, type LatestScore, type Vehicle } from '@/api/customer'
 export {
   clearStoredSession,
   getStoredSessionId,

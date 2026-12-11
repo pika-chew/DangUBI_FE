@@ -142,3 +142,22 @@ export function redirectToLogout() {
   url.search = new URLSearchParams({ client_id: clientId, logout_uri: logoutUri }).toString()
   window.location.replace(url.href)
 }
+
+export async function fetchAccountProfile(accessToken: string, signal: AbortSignal) {
+  const { origin } = getOAuthConfig()
+
+  try {
+    const { data } = await axios.get<{ username?: string; email?: string }>(`${origin}/oauth2/userInfo`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      timeout: 15000,
+      signal,
+    })
+
+    return {
+      username: typeof data?.username === 'string' ? data.username : undefined,
+      email: typeof data?.email === 'string' ? data.email : undefined,
+    }
+  } catch {
+    throw new Error('Cognito profile request failed')
+  }
+}
