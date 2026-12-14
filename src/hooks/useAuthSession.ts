@@ -4,7 +4,6 @@ import {
   SessionEndedError,
   clearStoredSession,
   getStoredSessionId,
-  redirectToLogout,
   refreshStoredSession,
   revokeRefreshToken,
   saveStoredSession,
@@ -64,11 +63,9 @@ export function useAuthSession() {
         try {
           await revokeRefreshToken(previous.refreshToken)
         } catch {
-          // Still clear the Cognito browser session if revocation fails.
+          // A failed revocation must leave the browser signed out.
         }
       }
-
-      if (!getStoredSessionId()) redirectToLogout()
     },
   })
 

@@ -3,11 +3,15 @@ export {
   CognitoError,
   confirmPasswordReset,
   confirmSignUp,
+  fetchAccountProfile,
   resendSignUpCode,
+  revokeRefreshToken,
   sendResetCode,
   signUp,
+  type AuthCredentials,
+  type AuthSession,
 } from '@/api/cognito'
-export { completeLogin, fetchAccountProfile, redirectToLogout, revokeRefreshToken, startLogin, type AuthCredentials, type AuthSession } from '@/api/oauth'
+export { signInWithPassword } from '@/api/signIn'
 export {
   CustomerApiError, fetchDrivingEvents, fetchLatestScore, fetchScoreReports, fetchVehicleLinkStatus, fetchVehicles, requestVehicleRegistration,
   type DrivingEvent, type DrivingEventType, type HistoryRange, type LatestScore, type Vehicle, type VehicleScoreReport,

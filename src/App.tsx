@@ -2,7 +2,7 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { AuthSessionStatus } from '@/components/auth'
 import { authRoutes, customerRoutes } from '@/constants'
 import { useAuthSession, type CustomerContext } from '@/hooks'
-import { AnalysisPage, AuthCallbackPage, LoginPage, MainPage, PasswordResetPage, ProfilePage, SignupPage, VehicleRegisterPage, VehiclesPage } from '@/pages'
+import { AnalysisPage, LoginPage, MainPage, PasswordResetPage, ProfilePage, SignupPage, VehicleRegisterPage, VehiclesPage } from '@/pages'
 
 export function App() {
   const { sessionId, session, isRestoring, isUnavailable, isSigningOut, authenticate, retry, signOut } = useAuthSession()
@@ -20,10 +20,9 @@ export function App() {
         <Route path={customerRoutes.registerVehicle} element={<VehicleRegisterPage />} />
         <Route path={customerRoutes.profile} element={<ProfilePage />} />
       </Route>
-      <Route path={authRoutes.login} element={status || (session ? <Navigate to={authRoutes.main} replace /> : <LoginPage />)} />
+      <Route path={authRoutes.login} element={status || (session ? <Navigate to={authRoutes.main} replace /> : <LoginPage onAuthenticated={authenticate} />)} />
       <Route path={authRoutes.signup} element={<SignupPage />} />
       <Route path={authRoutes.resetPassword} element={status || <PasswordResetPage onSignOut={session ? signOut : undefined} />} />
-      <Route path={authRoutes.callback} element={<AuthCallbackPage onAuthenticated={authenticate} />} />
       <Route path="*" element={<Navigate to={authRoutes.main} replace />} />
     </Routes>
   )

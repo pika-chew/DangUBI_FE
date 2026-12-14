@@ -1,5 +1,4 @@
 export { MainPage } from '@/pages/MainPage'
-export { AuthCallbackPage } from '@/pages/AuthCallbackPage'
 export { LoginPage } from '@/pages/LoginPage'
 export { PasswordResetPage } from '@/pages/PasswordResetPage'
 export { SignupPage } from '@/pages/SignupPage'
