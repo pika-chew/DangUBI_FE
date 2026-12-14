@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { confirmSignUp, resendSignUpCode, signUp } from '@/api'
 import { AuthCodeForm } from '@/components/auth/AuthCodeForm'
 import { AuthLayout } from '@/components/auth/AuthLayout'
@@ -12,14 +12,16 @@ import { authRoutes, passwordMinLength } from '@/constants'
 import { authErrorMessage } from '@/utils'
 
 type Step = 1 | 2 | 3 | 4
-type PendingAccount = { username: string; email: string }
+type PendingAccount = { username: string; email?: string }
 
 export function SignupFlow() {
   const navigate = useNavigate()
-  const [step, setStep] = useState<Step>(1)
+  const { state } = useLocation()
+  const unconfirmedUsername = typeof state?.unconfirmedUsername === 'string' ? state.unconfirmedUsername : ''
+  const [step, setStep] = useState<Step>(unconfirmedUsername ? 3 : 1)
   const [consent, setConsent] = useState<RequiredConsent>({ terms: false, privacy: false })
   const [draft, setDraft] = useState<SignupDraft>({ username: '', email: '', password: '', confirmation: '' })
-  const [account, setAccount] = useState<PendingAccount>()
+  const [account, setAccount] = useState<PendingAccount | undefined>(unconfirmedUsername ? { username: unconfirmedUsername } : undefined)
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [showResent, setShowResent] = useState(false)
@@ -30,7 +32,7 @@ export function SignupFlow() {
   }
 
   function goBack() {
-    if (step === 3) goTo(2)
+    if (step === 3 && account?.email) goTo(2)
     else if (step === 2) goTo(1)
     else void navigate(authRoutes.login)
   }

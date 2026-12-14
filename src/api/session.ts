@@ -1,10 +1,10 @@
-import { OAuthTokenError, refreshOAuthSession, type AuthSession } from '@/api/oauth'
+import { CognitoError, refreshCognitoSession, type AuthSession } from '@/api/cognito'
 
 const storageKey = 'dangubi.auth.session'
 const refreshLock = 'dangubi.auth.refresh'
 const listeners = new Set<() => void>()
 
-type StoredSession = { id: string; refreshToken: string }
+type StoredSession = { flow: 'srp'; id: string; refreshToken: string }
 
 function readStoredSession(): StoredSession | null {
   try {
@@ -12,10 +12,10 @@ function readStoredSession(): StoredSession | null {
     if (value === null) return null
 
     const parsed: Partial<StoredSession> | null = JSON.parse(value)
-    if (typeof parsed?.id !== 'string' || !parsed.id ||
+    if (parsed?.flow !== 'srp' || typeof parsed.id !== 'string' || !parsed.id ||
         typeof parsed.refreshToken !== 'string' || !parsed.refreshToken) return null
 
-    return { id: parsed.id, refreshToken: parsed.refreshToken }
+    return { flow: parsed.flow, id: parsed.id, refreshToken: parsed.refreshToken }
   } catch {
     return null
   }
@@ -47,7 +47,7 @@ function updateStoredSession(session: StoredSession | null) {
 }
 
 export function saveStoredSession(id: string, refreshToken: string) {
-  updateStoredSession({ id, refreshToken })
+  updateStoredSession({ flow: 'srp', id, refreshToken })
 }
 
 export function clearStoredSession() {
@@ -64,7 +64,7 @@ export async function refreshStoredSession(id: string, signal: AbortSignal): Pro
     if (stored?.id !== id) throw new SessionEndedError()
 
     try {
-      const { accessToken, expiresAt, refreshToken } = await refreshOAuthSession(stored.refreshToken, signal)
+      const { accessToken, expiresAt, refreshToken } = await refreshCognitoSession(stored.refreshToken, signal)
       signal.throwIfAborted()
 
       const current = readStoredSession()
@@ -76,7 +76,7 @@ export async function refreshStoredSession(id: string, signal: AbortSignal): Pro
     } catch (error) {
       const current = readStoredSession()
       if (current?.id === id && current.refreshToken === stored.refreshToken &&
-          error instanceof OAuthTokenError && error.invalidGrant) {
+          error instanceof CognitoError && (error.code === 'NotAuthorizedException' || error.code === 'RefreshTokenReuseException')) {
         clearStoredSession()
         throw new SessionEndedError()
       }

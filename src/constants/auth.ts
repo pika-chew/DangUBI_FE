@@ -3,7 +3,6 @@ export const authRoutes = {
   login: '/login',
   signup: '/signup',
   resetPassword: '/reset-password',
-  callback: '/auth/callback',
 } as const
 
 export const passwordMinLength = 6
