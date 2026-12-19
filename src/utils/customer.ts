@@ -1,4 +1,4 @@
-import { CustomerApiError } from '@/api'
+import { CustomerApiError, type Vehicle } from '@/api'
 
 const dateTime = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -8,6 +8,16 @@ const drivingScore = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 }
 
 export function formatLinkedAt(linkedAt: string) {
   return dateTime.format(new Date(linkedAt))
+}
+
+export function formatPlateNumber(plateNumber: string) {
+  return plateNumber.replace(/^([0-9]{2,3}[가-힣])([0-9]{4})$/, '$1 $2')
+}
+
+export function formatVehicleLabel({ vehicleId, vehicleModel, plateNumber }: Vehicle) {
+  if (!plateNumber) return vehicleModel ? `${vehicleModel} · ${vehicleId}` : vehicleId
+  const plate = formatPlateNumber(plateNumber)
+  return vehicleModel ? `${vehicleModel} · ${plate}` : plate
 }
 
 export function formatDrivingScore(score: number) {

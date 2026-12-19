@@ -1,6 +1,4 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="11.85" height="16.35" viewBox="0 0 11.85 16.35" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Group">
-<path id="Vector" d="M5.925 15.675C5.925 15.675 11.175 12.675 11.175 8.175V2.925L5.925 0.675L0.675 2.925V8.175C0.675 12.675 5.925 15.675 5.925 15.675Z" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" stroke="#07553D"/>
-<path id="Vector_2" d="M3.675 8.175L5.175 9.675L8.175 6.675" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" stroke="#07553D"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#07553D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 1.6 17.5 4.5V10c0 4.2-4.3 7.1-7.5 8.4C6.8 17.1 2.5 14.2 2.5 10V4.5Z"/>
+  <path d="m6.8 9.8 2.1 2.1 4.3-4.3"/>
 </svg>

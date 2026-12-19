@@ -1,4 +1,4 @@
-import type { DrivingEvent, HistoryRange, VehicleScoreReport } from '@/api'
+import type { DrivingEvent, DrivingEventType, HistoryRange, VehicleScoreReport } from '@/api'
 import type { AnalysisPeriod } from '@/constants'
 
 const dayMs = 86_400_000
@@ -6,9 +6,8 @@ const kstOffset = 9 * 60 * 60_000
 const monthsByPeriod = { month: 1, quarter: 3, halfYear: 6 } as const
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
 
-export const summaryEventTypes = ['ACCEL', 'BRAKE', 'OVERSPEED'] as const
-export type SummaryEventType = (typeof summaryEventTypes)[number]
-export type EventCounts = Record<SummaryEventType, number>
+export const summaryEventTypes = ['ACCEL', 'BRAKE', 'TURN', 'OVERSPEED'] as const
+export type EventCounts = Record<DrivingEventType, number>
 export type TrendPoint = { start: string; label: string; report?: VehicleScoreReport & { score: number } }
 
 function dayKey(date: Date) {
@@ -70,7 +69,7 @@ export function getTrendPoints(reports: VehicleScoreReport[], period: AnalysisPe
 }
 
 export function summarizeDrivingEvents(events: DrivingEvent[]) {
-  const counts: EventCounts = { ACCEL: 0, BRAKE: 0, OVERSPEED: 0 }
+  const counts: EventCounts = { ACCEL: 0, BRAKE: 0, TURN: 0, OVERSPEED: 0 }
   const recent: DrivingEvent[] = []
   const seen = new Set<string>()
 
@@ -78,7 +77,7 @@ export function summarizeDrivingEvents(events: DrivingEvent[]) {
     if (seen.has(event.eventId)) continue
     seen.add(event.eventId)
     recent.push(event)
-    if (event.type !== 'TURN') counts[event.type]++
+    counts[event.type]++
   }
 
   return { counts, recent }

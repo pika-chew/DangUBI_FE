@@ -1,16 +1,22 @@
 import type { Vehicle } from '@/api'
-import carIcon from '@/assets/customer/vehicle-list-car.svg'
+import { VehicleRender } from '@/components/customer/VehicleRender'
 import { Card } from '@/components/ui'
-import { formatLinkedAt } from '@/utils/customer'
+import { formatLinkedAt, formatPlateNumber } from '@/utils/customer'
 
 export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
+  const { vehicleId, linkedAt, vehicleModel, plateNumber } = vehicle
+  const plate = plateNumber ? formatPlateNumber(plateNumber) : undefined
+
   return (
-    <Card className="min-h-[104px] flex-row items-center gap-16px px-12px">
-      <span className="grid size-[54px] shrink-0 place-items-center rounded-16 bg-secondary"><img src={carIcon} alt="" /></span>
-      <div className="min-w-0">
-        <p className="break-all text-body-strong">{vehicle.vehicleId}</p>
-        <p className="mt-8px text-caption text-subtle-foreground">등록 일시 <time dateTime={vehicle.linkedAt}>{formatLinkedAt(vehicle.linkedAt)}</time></p>
+    <Card className="h-full gap-0 overflow-hidden p-0">
+      <div className="grid grow content-between gap-12px vehicle-stage px-16px py-16px">
+        <div className="min-w-0">
+          <h3 className="break-all text-heading-m">{vehicleModel ?? plate ?? vehicleId}</h3>
+          {vehicleModel && <p className="mt-4px break-all text-body text-muted-foreground">{plate ?? vehicleId}</p>}
+        </div>
+        <VehicleRender model={vehicleModel} loading="lazy" className="w-full max-w-[324px] justify-self-end" />
       </div>
+      <p className="px-16px py-12px text-caption text-muted-foreground">등록 일시 <time dateTime={linkedAt}>{formatLinkedAt(linkedAt)}</time></p>
     </Card>
   )
 }

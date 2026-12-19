@@ -3,10 +3,9 @@ import { Link } from 'react-router-dom'
 import { CognitoError, signInWithPassword, type AuthCredentials } from '@/api'
 import heroRoad from '@/assets/auth/hero-road.svg'
 import lock from '@/assets/auth/lock.svg'
-import shield from '@/assets/auth/shield.svg'
 import { AuthField } from '@/components/auth/AuthField'
 import { AuthError } from '@/components/auth/AuthMessages'
-import { BrandLogo } from '@/components/BrandLogo'
+import { LoginLogo } from '@/components/auth/LoginLogo'
 import { Button } from '@/components/ui'
 import { authRoutes } from '@/constants'
 import { authErrorMessage } from '@/utils'
@@ -56,22 +55,18 @@ export function LoginPanel({ onAuthenticated }: { onAuthenticated: (session: Aut
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-24px pt-[max(2.5rem,env(safe-area-inset-top))] pb-24px">
-      <h1 className="mb-24px flex items-center text-heading-l">
-        <BrandLogo alt="" className="-ms-8px w-[90px]" />
-        당보유
-      </h1>
-
-      <section className="relative isolate flex min-h-[136px] items-center overflow-hidden rounded-[22px] bg-hero p-20px text-hero-foreground">
-        <img src={heroRoad} alt="" className="pointer-events-none absolute right-0 bottom-0 -z-10" />
-        <img src={shield} alt="" className="pointer-events-none absolute end-24px top-1/2 -translate-y-1/2" />
-        <div className="grid gap-8px pe-12">
+    <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-24px pt-[max(2.5rem,env(safe-area-inset-top))] pb-24px md:grid md:max-w-5xl md:grid-cols-2 md:content-center md:items-center md:gap-x-12">
+      <section className="relative isolate grid gap-12px overflow-hidden rounded-24 border border-white/10 bg-linear-to-br from-[#1c3535] via-[#14242c] to-[#0c151d] px-20px pt-12px pb-20px text-white md:gap-20px md:px-32px md:pt-20px md:pb-32px">
+        <img src={heroRoad} alt="" className="pointer-events-none absolute right-0 bottom-0 -z-10 opacity-65" />
+        <h1 className="sr-only">당보유</h1>
+        <LoginLogo />
+        <div className="grid gap-4px">
           <h2 className="text-heading-l">안전한 운전이<br />더 큰 혜택으로</h2>
-          <p className="text-caption text-hero-muted-foreground">안전운전 점수와 차량을 한곳에서</p>
+          <p className="text-caption text-white/75">안전운전 점수와 차량을 한곳에서</p>
         </div>
       </section>
 
-      <div className="mt-40px grid gap-16px">
+      <div className="mt-24px grid gap-16px md:mt-0">
         <p className="text-body text-muted-foreground">가입할 때 정한 사용자명과 비밀번호로 로그인해 주세요.</p>
         <form className="grid gap-16px" onSubmit={submit} aria-busy={pending}>
           <AuthField id="login-username" name="username" label="사용자명" autoComplete="username" autoCapitalize="none" spellCheck={false} required disabled={pending} />

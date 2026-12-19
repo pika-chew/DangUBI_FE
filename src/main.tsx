@@ -4,7 +4,10 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import '@fontsource-variable/noto-sans-kr'
 import { App } from '@/App'
+import { restoreTheme } from '@/utils/theme'
 import '@/index.css'
+
+restoreTheme()
 
 const rootElement = document.getElementById('root')
 const queryClient = new QueryClient()

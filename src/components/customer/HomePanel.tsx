@@ -16,10 +16,10 @@ const shortcuts = [
 
 function HomeShortcuts() {
   return (
-    <nav aria-label="바로가기" className="grid grid-cols-3 gap-8px">
+    <nav aria-label="바로가기" className="grid grid-cols-3 gap-8px md:hidden">
       {shortcuts.map(({ path, title, icon }) => (
-        <Link key={path} to={path} className="flex h-[76px] flex-col items-center justify-center gap-8px rounded-14 border border-border bg-card text-caption text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">
-          <img src={icon} alt="" />{title}
+        <Link key={path} to={path} className="flex h-[76px] flex-col items-center justify-center gap-8px rounded-20 border border-border bg-white/5 backdrop-blur-xl text-caption text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">
+          <img className="light-icon h-5 w-auto shrink-0" src={icon} alt="" />{title}
         </Link>
       ))}
     </nav>
@@ -32,17 +32,18 @@ export function HomePanel() {
 
   if (vehicles.isSuccess && !vehicles.data.length) return <FirstVehicle />
 
+  const greeting = <h2 className="min-w-0 break-all text-heading-l lg:text-[32px]">{profile.data?.username ? `${profile.data.username}님, 안녕하세요` : '안녕하세요'}</h2>
+
+  if (vehicles.isSuccess) {
+    return <VehicleScorePanel vehicles={vehicles.data} greeting={greeting}><HomeShortcuts /></VehicleScorePanel>
+  }
+
   return (
     <>
-      <div className="grid gap-8px">
-        <h2 className="break-all text-heading-l">{profile.data?.username ? `${profile.data.username}님, 안녕하세요` : '안녕하세요'}</h2>
-        <p className="text-body text-muted-foreground">오늘도 안전운전 점수를 확인해 보세요.</p>
-      </div>
+      {greeting}
       {vehicles.isPending && <CustomerFeedback message="등록된 차량을 확인하고 있어요." />}
       {vehicles.isError && <CustomerFeedback error={vehicles.error} message="차량을 불러오지 못했어요." onRetry={() => void vehicles.refetch()} />}
-      {vehicles.isSuccess ? (
-        <VehicleScorePanel vehicles={vehicles.data}><HomeShortcuts /></VehicleScorePanel>
-      ) : <HomeShortcuts />}
+      <HomeShortcuts />
     </>
   )
 }

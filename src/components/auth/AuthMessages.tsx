@@ -21,7 +21,7 @@ export function AuthIllustration({ icon }: { icon: string }) {
   return (
     <div aria-hidden="true" className="mx-auto grid h-36 w-[150px] place-items-center rounded-[45px] bg-secondary">
       <div className="grid h-[92px] w-24 place-items-center rounded-30 bg-card">
-        <img src={icon} alt="" className="max-h-[50px] max-w-[54px]" />
+        <img src={icon} alt="" className="light-icon max-h-[50px] max-w-[54px]" />
       </div>
     </div>
   )
