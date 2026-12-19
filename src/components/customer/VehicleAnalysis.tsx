@@ -11,6 +11,7 @@ import { analysisPeriods, customerRoutes, type AnalysisPeriod } from '@/constant
 import { useDrivingEvents, useScoreReports, useVehicleScore } from '@/hooks/useCustomer'
 import { useKstDay } from '@/hooks/useKstDay'
 import { formatAnalysisRange, getAnalysisRange, getPreviousRange, getTrendPoints, summarizeDrivingEvents } from '@/utils/analysis'
+import { formatVehicleLabel } from '@/utils/customer'
 
 const scoreChangeFormat = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2, signDisplay: 'exceptZero' })
 const tabClass = 'min-h-[38px] border-b-2 border-border data-[state=active]:border-primary'
@@ -64,11 +65,11 @@ export function VehicleAnalysis({ vehicles, selected, onSelectVehicle }: Vehicle
             <img src={vehicleIcon} alt="" />
             <span className="sr-only">조회 차량</span>
             <select value={vehicleId} onChange={(event) => onSelectVehicle(event.currentTarget.value)} className="w-0 min-w-24 grow truncate rounded-10 border border-input bg-card px-8px py-4px text-caption focus-visible:outline-2 focus-visible:outline-ring">
-              {vehicles.map((vehicle) => <option key={vehicle.vehicleId} value={vehicle.vehicleId}>{vehicle.vehicleId}</option>)}
+              {vehicles.map((vehicle) => <option key={vehicle.vehicleId} value={vehicle.vehicleId}>{formatVehicleLabel(vehicle)}</option>)}
             </select>
           </label>
         ) : (
-          <p className="flex min-w-0 items-start gap-8px text-caption text-foreground"><img src={vehicleIcon} alt="" className="mt-0.5 shrink-0" /><span className="break-all">{vehicleId}</span></p>
+          <p className="flex min-w-0 items-start gap-8px text-caption text-foreground"><img src={vehicleIcon} alt="" className="mt-0.5 shrink-0" /><span className="break-all">{formatVehicleLabel(selected)}</span></p>
         )}
         {view === 'score' && <span className="ms-auto text-caption text-muted-foreground">{rangeLabel}</span>}
       </div>

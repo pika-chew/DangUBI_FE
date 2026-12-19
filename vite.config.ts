@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => ({
       injectRegister: 'script-defer',
       workbox: {
         clientsClaim: true,
-        globPatterns: ['**/*.{html,js,css,png,svg}'],
+        globPatterns: ['**/*.{html,js,css,png,svg,webp}'],
       },
       manifest: {
         id: './',
