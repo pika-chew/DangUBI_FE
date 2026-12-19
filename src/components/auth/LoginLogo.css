@@ -1,0 +1,37 @@
+.login-logo__surface {
+  transform: perspective(600px) rotateX(var(--logo-tilt-x, 0deg)) rotateY(var(--logo-tilt-y, 0deg));
+  transition: transform 160ms ease-out;
+}
+
+.login-logo__surface img {
+  filter: drop-shadow(0 9px 10px #0008);
+}
+
+.login-logo__reflection {
+  opacity: var(--logo-opacity, 0);
+  transition: opacity 160ms ease-out;
+  overflow: hidden;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  mix-blend-mode: screen;
+}
+
+.login-logo__reflection::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: radial-gradient(ellipse at 50% 39%, #f2fff180 0%, #a9ffe533 24%, transparent 56%);
+  transform: translate(var(--logo-light-x, 0%), var(--logo-light-y, 0%));
+  transition: transform 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-logo__surface {
+    transform: none;
+    transition: none;
+  }
+
+  .login-logo__reflection {
+    display: none;
+  }
+}
