@@ -5,7 +5,7 @@ export function Card({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="card"
-      className={cn('flex flex-col gap-12px rounded-20 border border-border bg-card p-16px text-card-foreground', className)}
+      className={cn('flex flex-col gap-12px rounded-24 border border-border bg-white/[0.055] shadow-[inset_0_1px_0_#ffffff09] backdrop-blur-xl p-16px text-card-foreground', className)}
       {...props}
     />
   )

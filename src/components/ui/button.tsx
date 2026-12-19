@@ -5,7 +5,7 @@ import { cn } from '@/utils'
 
 const buttonVariants = cva(
   [
-    'inline-flex shrink-0 items-center justify-center gap-8px rounded-14 text-body-strong',
+    'inline-flex shrink-0 items-center justify-center gap-8px rounded-full text-body-strong',
     'outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
     'focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     'disabled:cursor-not-allowed disabled:bg-muted disabled:text-subtle-foreground disabled:hover:bg-muted disabled:hover:no-underline',
@@ -14,8 +14,8 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary-strong',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-muted',
-        outline: 'border border-border bg-card text-primary-strong hover:bg-secondary',
+        secondary: 'bg-primary text-primary-foreground hover:bg-primary-strong',
+        outline: 'border border-border bg-white/6 text-foreground backdrop-blur-xl hover:bg-secondary',
         ghost: 'text-primary-strong hover:bg-secondary',
         link: 'text-primary-strong underline-offset-4 hover:underline',
       },

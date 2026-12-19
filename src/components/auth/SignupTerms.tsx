@@ -31,7 +31,7 @@ function ConsentRow({ label, checked, mixed, onChange, url }: ConsentRowProps) {
             ref={(element) => { if (element) element.indeterminate = Boolean(mixed) }}
             className="peer size-full appearance-none rounded-[6px] border border-border-strong bg-card checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring indeterminate:border-primary indeterminate:bg-primary"
           />
-          <img src={check} alt="" className="pointer-events-none absolute inset-0 m-auto hidden peer-checked:block" />
+          <img src={check} alt="" className="pointer-events-none absolute inset-0 m-auto hidden primary-icon peer-checked:block" />
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 m-auto hidden h-px w-2 bg-card peer-indeterminate:block" />
         </span>
         {label}
