@@ -35,16 +35,16 @@ export function RegistrationPanel() {
 
   return (
     <CustomerFrame title="차량 등록" onBack={() => void navigate(customerRoutes.vehicles)}>
-      <section className="flex grow flex-col gap-24px pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <section className="flex grow flex-col gap-24px md:grid md:grow-0 md:grid-cols-2 md:items-center md:gap-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <VehicleArtwork />
         {register.isSuccess ? (
-          <>
+          <div className="flex flex-col gap-6">
             <div className="grid gap-8px text-center" role="status">
               <h2 className="text-heading-l">등록 요청을 접수했어요</h2>
               <p className="text-body text-muted-foreground">차량 연결이 반영되면 내 차량 목록에서 확인할 수 있어요.</p>
             </div>
             <Button asChild className="mt-auto"><Link to={customerRoutes.vehicles}>내 차량 보기</Link></Button>
-          </>
+          </div>
         ) : (
           <form noValidate onSubmit={submit} className="flex grow flex-col gap-16px">
             <fieldset disabled={register.isPending} className="grid gap-16px">
@@ -60,7 +60,7 @@ export function RegistrationPanel() {
                   }}
                   aria-invalid={Boolean(errors.vehicleModel)}
                   aria-describedby={errors.vehicleModel ? 'vehicle-model-error' : undefined}
-                  className="h-12 w-full rounded-12 border border-input bg-card px-12px text-body focus-visible:outline-2 focus-visible:outline-ring aria-invalid:border-destructive"
+                  className="h-12 w-full rounded-12 border border-input bg-card text-body focus-visible:outline-2 focus-visible:outline-ring aria-invalid:border-destructive"
                 >
                   <option value="" disabled>차종을 선택해 주세요</option>
                   {vehicleModels.map((model) => <option key={model}>{model}</option>)}

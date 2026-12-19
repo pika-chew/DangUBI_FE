@@ -11,7 +11,7 @@ type AuthLayoutProps = {
 
 export function AuthLayout({ title, onBack, step, children }: AuthLayoutProps) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col md:my-12 md:min-h-0 md:max-w-lg md:rounded-30 md:border md:border-border md:bg-card md:p-6">
       <PageHeader title={title} onBack={onBack} />
       <main
         className="flex grow flex-col px-24px pb-[max(clamp(2rem,11dvh,5.75rem),env(safe-area-inset-bottom))]"

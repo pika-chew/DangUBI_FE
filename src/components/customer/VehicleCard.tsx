@@ -8,8 +8,8 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
   const plate = plateNumber ? formatPlateNumber(plateNumber) : undefined
 
   return (
-    <Card className="gap-0 overflow-hidden p-0">
-      <div className="grid gap-12px bg-secondary px-16px py-16px">
+    <Card className="h-full gap-0 overflow-hidden p-0">
+      <div className="grid grow content-between gap-12px vehicle-stage px-16px py-16px">
         <div className="min-w-0">
           <h3 className="break-all text-heading-m">{vehicleModel ?? plate ?? vehicleId}</h3>
           {vehicleModel && <p className="mt-4px break-all text-body text-muted-foreground">{plate ?? vehicleId}</p>}

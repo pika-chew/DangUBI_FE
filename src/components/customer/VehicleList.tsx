@@ -16,7 +16,7 @@ export function VehicleList() {
     <section className="grid gap-20px">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-8px">
-          <h2 className="text-heading-l">차량 관리</h2>
+          <h2 className="text-heading-l md:text-heading-m">차량 관리</h2>
           <Button variant="outline" size="sm" disabled={vehicles.isFetching} onClick={() => void vehicles.refetch()}>
             {vehicles.isFetching ? '새로고침 중' : '목록 새로고침'}
           </Button>
@@ -24,12 +24,12 @@ export function VehicleList() {
         <p className="mt-8px text-caption text-muted-foreground">{vehicles.data.length} / {vehicleLimit}대 등록</p>
       </div>
       {vehicles.data.length ? (
-        <ul className="grid gap-12px" aria-label="등록된 차량">
+        <ul className="grid gap-12px md:grid-cols-2 md:gap-5 xl:grid-cols-3" aria-label="등록된 차량">
           {vehicles.data.map((vehicle) => <li key={vehicle.vehicleId}><VehicleCard vehicle={vehicle} /></li>)}
         </ul>
       ) : <CustomerFeedback message="아직 등록한 차량이 없어요." />}
-      {atLimit ? <Button disabled className="w-full">차량 등록 한도 도달</Button> : (
-        <Button asChild variant="secondary" className="w-full"><Link to={customerRoutes.registerVehicle}>+ 차량 등록하기</Link></Button>
+      {atLimit ? <Button disabled className="w-full md:w-56 md:justify-self-end">차량 등록 한도 도달</Button> : (
+        <Button asChild variant="secondary" className="w-full md:w-56 md:justify-self-end"><Link to={customerRoutes.registerVehicle}>+ 차량 등록하기</Link></Button>
       )}
     </section>
   )
