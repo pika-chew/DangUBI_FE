@@ -1,8 +1,14 @@
 import axios, { type AxiosRequestConfig } from 'axios'
+import type { VehicleRegistration } from '@/utils/vehicleRegistration'
 
-export type Vehicle = { vehicleId: string; linkedAt: string }
+export type Vehicle = {
+  vehicleId: string
+  linkedAt: string
+  vehicleModel?: string
+  plateNumber?: string
+}
 
-type VehicleResponse = { publicId: string; linkedAt: string }
+type VehicleResponse = Omit<Vehicle, 'vehicleId'> & { publicId: string }
 type LatestScoreResponse = {
   publicId: string
   reportDate: string
@@ -25,14 +31,6 @@ export type HistoryRange = { from: string; to: string }
 
 type DrivingEventResponse = DrivingEvent & { publicId: string }
 type HistoryResponse<Key extends string, Item> = Record<Key, Item[]> & { nextToken?: string }
-
-type LinkFailure = 'NO_AVAILABLE_VEHICLE' | 'VEHICLE_LIMIT_EXCEEDED'
-
-export type VehicleLinkStatus =
-  | { status: 'UNPUBLISHED' }
-  | { status: 'PENDING' }
-  | { status: 'PROCESSED'; vehicleId: string }
-  | { status: 'LINK_FAILED'; reason: LinkFailure }
 
 export class CustomerApiError extends Error {
   constructor(public readonly code: string, public readonly status?: number) {
@@ -68,7 +66,12 @@ export async function fetchVehicles(accessToken: string, signal: AbortSignal): P
         typeof vehicle.linkedAt !== 'string' || !Number.isFinite(Date.parse(vehicle.linkedAt))) {
       throw new CustomerApiError('INVALID_RESPONSE')
     }
-    return { vehicleId: vehicle.publicId, linkedAt: vehicle.linkedAt }
+    return {
+      vehicleId: vehicle.publicId,
+      linkedAt: vehicle.linkedAt,
+      vehicleModel: typeof vehicle.vehicleModel === 'string' ? vehicle.vehicleModel.trim() || undefined : undefined,
+      plateNumber: typeof vehicle.plateNumber === 'string' ? vehicle.plateNumber.trim() || undefined : undefined,
+    }
   }).sort((first, second) => Date.parse(second.linkedAt) - Date.parse(first.linkedAt))
 }
 
@@ -150,32 +153,13 @@ export async function fetchDrivingEvents(accessToken: string, vehicleId: string,
   })
 }
 
-export async function requestVehicleRegistration(accessToken: string, idempotencyKey: string) {
+export async function requestVehicleRegistration(accessToken: string, idempotencyKey: string, details: VehicleRegistration) {
   const data = await customerRequest<{ requestId: string }>(accessToken, {
     method: 'POST',
     url: '/me/vehicles',
     headers: { 'Idempotency-Key': idempotencyKey },
+    data: details,
   })
   if (typeof data?.requestId !== 'string' || !data.requestId) throw new CustomerApiError('INVALID_RESPONSE')
   return data.requestId
-}
-
-export async function fetchVehicleLinkStatus(accessToken: string, requestId: string, signal: AbortSignal): Promise<VehicleLinkStatus> {
-  try {
-    const data = await customerRequest<{ requestId: string; status: string; publicId?: string; failureReason?: string }>(accessToken, {
-      url: `/me/vehicle-link-requests/${encodeURIComponent(requestId)}`, signal,
-    })
-    if (data?.requestId !== requestId) throw new CustomerApiError('INVALID_RESPONSE')
-    if (data.status === 'PENDING') return { status: 'PENDING' }
-    if (data.status === 'PROCESSED' && typeof data.publicId === 'string' && data.publicId) {
-      return { status: 'PROCESSED', vehicleId: data.publicId }
-    }
-    if (data.status === 'LINK_FAILED' && (data.failureReason === 'NO_AVAILABLE_VEHICLE' || data.failureReason === 'VEHICLE_LIMIT_EXCEEDED')) {
-      return { status: 'LINK_FAILED', reason: data.failureReason }
-    }
-    throw new CustomerApiError('INVALID_RESPONSE')
-  } catch (error) {
-    if (error instanceof CustomerApiError && error.code === 'REQUEST_NOT_FOUND') return { status: 'UNPUBLISHED' }
-    throw error
-  }
 }

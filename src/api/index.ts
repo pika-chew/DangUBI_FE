@@ -13,7 +13,7 @@ export {
 } from '@/api/cognito'
 export { signInWithPassword } from '@/api/signIn'
 export {
-  CustomerApiError, fetchDrivingEvents, fetchLatestScore, fetchScoreReports, fetchVehicleLinkStatus, fetchVehicles, requestVehicleRegistration,
+  CustomerApiError, fetchDrivingEvents, fetchLatestScore, fetchScoreReports, fetchVehicles, requestVehicleRegistration,
   type DrivingEvent, type DrivingEventType, type HistoryRange, type LatestScore, type Vehicle, type VehicleScoreReport,
 } from '@/api/customer'
 export {

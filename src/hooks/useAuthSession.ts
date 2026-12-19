@@ -11,7 +11,7 @@ import {
   type AuthCredentials,
   type AuthSession,
 } from '@/api'
-import { changeRegistrationAttempt, registrationStorageKey } from '@/utils/vehicleRegistration'
+import { registrationStorageKey } from '@/utils/vehicleRegistration'
 
 const sessionKey = (id: string | null) => ['auth-session', id] as const
 const refreshLead = 60_000
@@ -54,7 +54,7 @@ export function useAuthSession() {
       const previous = clearStoredSession()
 
       if (previous) {
-        changeRegistrationAttempt(registrationStorageKey(previous.id), null)
+        localStorage.removeItem(registrationStorageKey(previous.id))
         const filters = { queryKey: sessionKey(previous.id), exact: true }
         await queryClient.cancelQueries(filters)
         queryClient.removeQueries(filters)

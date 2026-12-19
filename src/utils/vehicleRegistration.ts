@@ -1,37 +1,26 @@
-export type RegistrationAttempt = { key: string; requestId?: string; acceptedAt?: number }
+import { z } from 'zod'
 
-const changeEvent = 'dangubi:vehicle-registration'
+export const vehicleModels = ['아반떼', '소나타', '제네시스'] as const
+
+export const vehicleRegistrationSchema = z.object({
+  vehicleModel: z.enum(vehicleModels, { error: '차종을 선택해 주세요.' }),
+  plateNumber: z.string().regex(/^[0-9]{2,3}[가-힣] [0-9]{4}$/, '차량번호를 12가 3456 또는 123가 4567 형식으로 입력해 주세요.'),
+})
+
+export type VehicleRegistration = z.infer<typeof vehicleRegistrationSchema>
+
+const registrationAttemptSchema = vehicleRegistrationSchema.extend({ key: z.uuid() })
 
 export function registrationStorageKey(sessionId: string) {
   return `dangubi.vehicle-registration.${sessionId}`
 }
 
-export function changeRegistrationAttempt(storageKey: string, attempt: RegistrationAttempt | null) {
-  if (attempt) localStorage.setItem(storageKey, JSON.stringify(attempt))
-  else localStorage.removeItem(storageKey)
-  window.dispatchEvent(new Event(changeEvent))
-}
-
-export function readRegistrationAttempt(value: string | null): RegistrationAttempt | null {
+export function readRegistrationAttempt(value: string | null) {
   if (!value) return null
-
   try {
-    const attempt: Partial<RegistrationAttempt> | null = JSON.parse(value)
-    if (typeof attempt?.key !== 'string' || !attempt.key) return null
-    const { key, requestId, acceptedAt } = attempt
-    return typeof requestId === 'string' && typeof acceptedAt === 'number'
-      ? { key, requestId, acceptedAt }
-      : { key }
+    const result = registrationAttemptSchema.safeParse(JSON.parse(value))
+    return result.success ? result.data : null
   } catch {
     return null
-  }
-}
-
-export function subscribeToRegistrationAttempt(listener: () => void) {
-  window.addEventListener(changeEvent, listener)
-  window.addEventListener('storage', listener)
-  return () => {
-    window.removeEventListener(changeEvent, listener)
-    window.removeEventListener('storage', listener)
   }
 }
