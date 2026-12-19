@@ -3,7 +3,7 @@ import type { Vehicle } from '@/api'
 import vehicleIcon from '@/assets/analysis/vehicle.svg'
 import { AnalysisPeriodPicker } from '@/components/customer/AnalysisPeriodPicker'
 import { CustomerFeedback } from '@/components/customer/CustomerFeedback'
-import { DrivingInsight, EventStats, RecentDrivingEvents } from '@/components/customer/DrivingEvents'
+import { DrivingInsight, EventGroupStats, RecentDrivingEvents } from '@/components/customer/DrivingEvents'
 import { ScoreGauge } from '@/components/customer/ScoreGauge'
 import { ScoreTrend } from '@/components/customer/ScoreTrend'
 import { Card, CardHeader, CardTitle, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui'
@@ -82,7 +82,7 @@ export function VehicleAnalysis({ vehicles, selected, onSelectVehicle }: Vehicle
           </CardHeader>
           <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-8px">
             <ScoreGauge score={score.data?.score} emptyLabel={score.isPending ? '확인 중' : score.isError ? '조회 실패' : undefined} />
-            <EventStats compact counts={summary?.counts} previous={priorCounts} />
+            <EventGroupStats compact counts={summary?.counts} previous={priorCounts} />
           </div>
         </Card>
         {score.isError && <CustomerFeedback error={score.error} message="최신 점수를 불러오지 못했어요." onRetry={() => void score.refetch()} />}
@@ -100,7 +100,10 @@ export function VehicleAnalysis({ vehicles, selected, onSelectVehicle }: Vehicle
           <p className="text-body text-muted-foreground">{rangeLabel}</p>
         </div>
         {periodPicker}
-        <EventStats counts={summary?.counts} previous={priorCounts} />
+        <Card>
+          <h3 className="text-heading-m">이벤트별 발생 횟수</h3>
+          <EventGroupStats counts={summary?.counts} previous={priorCounts} />
+        </Card>
         {eventFeedback}
         {summary && <RecentDrivingEvents key={`${vehicleId}-${period}-${today}`} events={summary.recent} />}
         <DrivingInsight counts={summary?.counts} previous={priorCounts} />

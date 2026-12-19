@@ -18,10 +18,10 @@ import { cn } from '@/utils'
 import { formatCountChange, summaryEventTypes, type EventCounts } from '@/utils/analysis'
 
 const appearances = {
-  ACCEL: { label: '급가속', background: 'bg-acceleration-background', row: accelerationSummary, tile: accelerationTile, event: accelerationEvent },
-  BRAKE: { label: '급감속', background: 'bg-braking-background', row: brakingSummary, tile: brakingTile, event: brakingEvent },
+  ACCEL: { label: '가속', background: 'bg-acceleration-background', row: accelerationSummary, tile: accelerationTile, event: accelerationEvent },
+  BRAKE: { label: '감속', background: 'bg-braking-background', row: brakingSummary, tile: brakingTile, event: brakingEvent },
   OVERSPEED: { label: '과속', background: 'bg-overspeed-background', row: overspeedSummary, tile: overspeedTile, event: overspeedEvent },
-  TURN: { label: '급회전', background: 'bg-secondary', row: turn, tile: turn, event: turn },
+  TURN: { label: '회전', background: 'bg-secondary', row: turn, tile: turn, event: turn },
 } as const satisfies Record<DrivingEventType, { label: string; background: string; row: string; tile: string; event: string }>
 
 const iconSizes = { row: 'size-[25px] rounded-10', tile: 'size-[29px] rounded-10', event: 'size-9 rounded-12' } as const
@@ -35,27 +35,31 @@ function EventIcon({ type, variant }: { type: DrivingEventType; variant: keyof t
   )
 }
 
-type EventStatsProps = { counts?: EventCounts; previous?: EventCounts; compact?: boolean }
+type EventGroupStatsProps = { counts?: EventCounts; previous?: EventCounts }
 
-export function EventStats({ counts, previous, compact = false }: EventStatsProps) {
+export function EventGroupStats({ counts, previous, compact = false }: EventGroupStatsProps & { compact?: boolean }) {
   return (
-    <dl aria-label="이벤트 유형별 횟수" className={cn('grid min-w-0 gap-4px', !compact && 'grid-cols-3 gap-8px')}>
+    <dl aria-label="운전 이벤트 유형별 횟수" className={cn('grid min-w-0', compact ? 'gap-4px' : 'grid-cols-2 gap-8px')}>
       {summaryEventTypes.map((type) => {
         const count = counts?.[type]
         const change = count !== undefined ? formatCountChange(count, previous?.[type]) : null
 
         return (
-          <div key={type} className={cn('min-w-0 rounded-12', compact ?
-            'flex min-h-[35px] flex-wrap items-center justify-between gap-x-4px bg-background p-4px' :
-            'grid content-start gap-4px border border-border bg-card p-8px',
+          <div key={type} className={cn('min-w-0 bg-background', compact ?
+            'flex min-h-[35px] flex-wrap items-center justify-between gap-x-4px rounded-12 p-4px' :
+            'grid content-start gap-8px rounded-14 p-12px',
           )}>
-            <dt className={cn('flex min-w-0 gap-4px text-[11px] font-bold', compact ? 'items-center' : 'flex-col')}>
+            <dt className={cn('flex min-w-0 items-center font-bold', compact ? 'gap-4px text-[11px]' : 'gap-8px text-body')}>
               <EventIcon type={type} variant={compact ? 'row' : 'tile'} />
               {appearances[type].label}
             </dt>
-            <dd className={cn('flex min-w-0 flex-wrap items-baseline gap-x-4px', compact ? 'text-caption' : 'justify-between text-heading-m')}>
+            <dd className={cn('flex min-w-0 flex-wrap items-baseline gap-x-4px gap-y-4px', compact ? 'text-caption' : 'text-body-strong')}>
               <strong>{count === undefined ? '–' : `${count}회`}</strong>
-              {change && <span className={cn('text-[10px]', change.endsWith('감소') ? 'text-success' : 'text-muted-foreground')}>{change}</span>}
+              {change && (
+                <span className={cn(compact ? 'text-[10px]' : 'basis-full text-caption', change.endsWith('감소') ? 'text-success' : 'text-muted-foreground')}>
+                  {compact ? change : `직전 기간 대비 ${change}`}
+                </span>
+              )}
             </dd>
           </div>
         )
@@ -117,7 +121,7 @@ export function RecentDrivingEvents({ events }: { events: DrivingEvent[] }) {
   )
 }
 
-export function DrivingInsight({ counts, previous, eventsPath }: EventStatsProps & { eventsPath?: string }) {
+export function DrivingInsight({ counts, previous, eventsPath }: EventGroupStatsProps & { eventsPath?: string }) {
   if (!counts || !previous) return null
   const reductions = summaryEventTypes.map((type) => ({ type, count: previous[type] - counts[type] }))
   const best = reductions.sort((a, b) => b.count - a.count)[0]
