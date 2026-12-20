@@ -1,4 +1,5 @@
 import type { Vehicle } from '@/api'
+import { VehicleDetailsDialog } from '@/components/customer/VehicleDetailsDialog'
 import { VehicleRender } from '@/components/customer/VehicleRender'
 import { Card } from '@/components/ui'
 import { formatLinkedAt, formatPlateNumber } from '@/utils/customer'
@@ -17,6 +18,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
         <VehicleRender model={vehicleModel} loading="lazy" className="w-full max-w-[324px] justify-self-end" />
       </div>
       <p className="px-16px py-12px text-caption text-muted-foreground">등록 일시 <time dateTime={linkedAt}>{formatLinkedAt(linkedAt)}</time></p>
+      {(!vehicleModel || !plateNumber) && <VehicleDetailsDialog vehicle={vehicle} />}
     </Card>
   )
 }

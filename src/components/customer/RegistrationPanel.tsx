@@ -2,26 +2,23 @@ import { useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CustomerFrame } from '@/components/customer/CustomerFrame'
 import { VehicleArtwork } from '@/components/customer/VehicleArtwork'
-import { Button, Input } from '@/components/ui'
+import { VehicleFields, type FieldErrors } from '@/components/customer/VehicleFields'
+import { Button } from '@/components/ui'
 import { customerRoutes, vehicleLimit } from '@/constants'
 import { useVehicleRegistration } from '@/hooks'
 import { customerErrorMessage } from '@/utils/customer'
-import { vehicleModels, vehicleRegistrationSchema } from '@/utils/vehicleRegistration'
-
-type FieldErrors = Partial<Record<'vehicleModel' | 'plateNumber', string>>
+import { vehicleRegistrationSchema } from '@/utils/vehicleRegistration'
 
 export function RegistrationPanel() {
   const navigate = useNavigate()
   const { register, atLimit } = useVehicleRegistration()
-  const [vehicleModel, setVehicleModel] = useState('')
-  const [plateNumber, setPlateNumber] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (register.isPending || atLimit) return
 
-    const result = vehicleRegistrationSchema.safeParse({ vehicleModel, plateNumber })
+    const result = vehicleRegistrationSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)))
     if (!result.success) {
       const { vehicleModel, plateNumber } = result.error.flatten().fieldErrors
       setErrors({ vehicleModel: vehicleModel?.[0], plateNumber: plateNumber?.[0] })
@@ -47,44 +44,11 @@ export function RegistrationPanel() {
           </div>
         ) : (
           <form noValidate onSubmit={submit} className="flex grow flex-col gap-16px">
-            <fieldset disabled={register.isPending} className="grid gap-16px">
-              <div className="grid gap-8px">
-                <label htmlFor="vehicle-model" className="text-body-strong">차종</label>
-                <select
-                  id="vehicle-model"
-                  required
-                  value={vehicleModel}
-                  onChange={(event) => {
-                    setVehicleModel(event.currentTarget.value)
-                    setErrors((current) => ({ ...current, vehicleModel: undefined }))
-                  }}
-                  aria-invalid={Boolean(errors.vehicleModel)}
-                  aria-describedby={errors.vehicleModel ? 'vehicle-model-error' : undefined}
-                  className="h-12 w-full rounded-12 border border-input bg-card text-body focus-visible:outline-2 focus-visible:outline-ring aria-invalid:border-destructive"
-                >
-                  <option value="" disabled>차종을 선택해 주세요</option>
-                  {vehicleModels.map((model) => <option key={model}>{model}</option>)}
-                </select>
-                {errors.vehicleModel && <p id="vehicle-model-error" role="alert" className="text-caption text-destructive">{errors.vehicleModel}</p>}
-              </div>
-              <div className="grid gap-8px">
-                <label htmlFor="plate-number" className="text-body-strong">차량번호</label>
-                <Input
-                  id="plate-number"
-                  required
-                  autoComplete="off"
-                  placeholder="예) 12가 3456"
-                  value={plateNumber}
-                  onChange={(event) => {
-                    setPlateNumber(event.currentTarget.value)
-                    setErrors((current) => ({ ...current, plateNumber: undefined }))
-                  }}
-                  aria-invalid={Boolean(errors.plateNumber)}
-                  aria-describedby={errors.plateNumber ? 'plate-number-error' : undefined}
-                />
-                {errors.plateNumber && <p id="plate-number-error" role="alert" className="text-caption text-destructive">{errors.plateNumber}</p>}
-              </div>
-            </fieldset>
+            <VehicleFields
+              disabled={register.isPending}
+              errors={errors}
+              clearError={(field) => setErrors((current) => ({ ...current, [field]: undefined }))}
+            />
             {register.isError && (
               <p role="alert" className="text-body text-destructive">
                 {customerErrorMessage(register.error, '등록 요청을 접수했는지 확인하지 못했어요. 입력한 정보로 다시 시도할 수 있어요.')}
