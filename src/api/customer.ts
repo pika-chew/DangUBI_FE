@@ -163,3 +163,11 @@ export async function requestVehicleRegistration(accessToken: string, idempotenc
   if (typeof data?.requestId !== 'string' || !data.requestId) throw new CustomerApiError('INVALID_RESPONSE')
   return data.requestId
 }
+
+export function completeVehicleDetails(accessToken: string, vehicleId: string, details: Partial<VehicleRegistration>) {
+  return customerRequest<void>(accessToken, {
+    method: 'PATCH',
+    url: `/me/vehicles/${encodeURIComponent(vehicleId)}`,
+    data: details,
+  })
+}
