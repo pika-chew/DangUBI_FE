@@ -1,19 +1,13 @@
-import avante from '@/assets/customer/avante.webp'
 import genericCar from '@/assets/customer/generic-car.webp'
-import genesis from '@/assets/customer/genesis.webp'
 import nfSonata from '@/assets/customer/nf-sonata.webp'
-import sonata from '@/assets/customer/sonata.webp'
+import { vehicleImages } from '@/utils/vehicleModels'
 
-const vehicleImages = new Map([
-  ['아반떼', avante],
-  ['소나타', sonata],
-  ['쏘나타', sonata],
-  ['nf소나타', nfSonata],
-  ['nf쏘나타', nfSonata],
-  ['소나타nf', nfSonata],
-  ['쏘나타nf', nfSonata],
-  ['제네시스', genesis],
-])
+const images = new Map(Object.entries(vehicleImages).map(([name, image]) => [normalize(name), image]))
+for (const alias of ['nf소나타', 'nf쏘나타', '소나타nf', '쏘나타nf']) images.set(alias, nfSonata)
+
+function normalize(name: string) {
+  return name.replace(/\s/g, '').toLowerCase()
+}
 
 type VehicleRenderProps = {
   model?: string
@@ -22,7 +16,7 @@ type VehicleRenderProps = {
 }
 
 export function VehicleRender({ model, className, loading }: VehicleRenderProps) {
-  const image = model && vehicleImages.get(model.replace(/\s/g, '').toLowerCase())
+  const image = model && images.get(normalize(model))
 
   return (
     <figure className={className}>

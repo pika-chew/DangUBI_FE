@@ -1,3 +1,4 @@
+import { formatVehicleModel } from '@/utils/vehicleModels'
 import { CustomerApiError, type Vehicle } from '@/api'
 
 const dateTime = new Intl.DateTimeFormat('ko-KR', {
@@ -15,9 +16,9 @@ export function formatPlateNumber(plateNumber: string) {
 }
 
 export function formatVehicleLabel({ vehicleId, vehicleModel, plateNumber }: Vehicle) {
-  if (!plateNumber) return vehicleModel ? `${vehicleModel} · ${vehicleId}` : vehicleId
+  if (!plateNumber) return vehicleModel ? `${formatVehicleModel(vehicleModel)} · ${vehicleId}` : vehicleId
   const plate = formatPlateNumber(plateNumber)
-  return vehicleModel ? `${vehicleModel} · ${plate}` : plate
+  return vehicleModel ? `${formatVehicleModel(vehicleModel)} · ${plate}` : plate
 }
 
 export function formatDrivingScore(score: number) {
