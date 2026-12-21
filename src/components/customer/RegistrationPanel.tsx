@@ -12,6 +12,7 @@ import { vehicleRegistrationSchema } from '@/utils/vehicleRegistration'
 export function RegistrationPanel() {
   const navigate = useNavigate()
   const { register, atLimit } = useVehicleRegistration()
+  const [model, setModel] = useState<string>()
   const [errors, setErrors] = useState<FieldErrors>({})
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -32,8 +33,8 @@ export function RegistrationPanel() {
 
   return (
     <CustomerFrame title="차량 등록" onBack={() => void navigate(customerRoutes.vehicles)}>
-      <section className="flex grow flex-col gap-24px md:grid md:grow-0 md:grid-cols-2 md:items-center md:gap-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <VehicleArtwork />
+      <section className="flex grow flex-col gap-24px md:mx-auto md:w-full md:max-w-[800px] md:grow-0 md:gap-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
+        <VehicleArtwork model={model} className="md:h-[clamp(280px,40dvh,400px)]" />
         {register.isSuccess ? (
           <div className="flex flex-col gap-6">
             <div className="grid gap-8px text-center" role="status">
@@ -45,6 +46,7 @@ export function RegistrationPanel() {
         ) : (
           <form noValidate onSubmit={submit} className="flex grow flex-col gap-16px">
             <VehicleFields
+              onModelChange={setModel}
               disabled={register.isPending}
               errors={errors}
               clearError={(field) => setErrors((current) => ({ ...current, [field]: undefined }))}

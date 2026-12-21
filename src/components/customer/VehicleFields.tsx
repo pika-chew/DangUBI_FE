@@ -7,12 +7,13 @@ export type FieldErrors = Partial<Record<keyof VehicleRegistration, string>>
 
 type VehicleFieldsProps = {
   vehicle?: Vehicle
+  onModelChange?: (model: string) => void
   disabled: boolean
   errors: FieldErrors
   clearError: (field: keyof VehicleRegistration) => void
 }
 
-export function VehicleFields({ vehicle, disabled, errors, clearError }: VehicleFieldsProps) {
+export function VehicleFields({ vehicle, disabled, errors, clearError, onModelChange }: VehicleFieldsProps) {
   return (
     <fieldset disabled={disabled} className="grid gap-16px">
       {!vehicle?.vehicleModel && (
@@ -22,7 +23,10 @@ export function VehicleFields({ vehicle, disabled, errors, clearError }: Vehicle
             id="vehicle-model"
             required
             name="vehicleModel" defaultValue=""
-            onChange={() => clearError('vehicleModel')}
+            onChange={(event) => {
+              onModelChange?.(event.currentTarget.value)
+              clearError('vehicleModel')
+            }}
             aria-invalid={Boolean(errors.vehicleModel)}
             aria-describedby={errors.vehicleModel ? 'vehicle-model-error' : undefined}
             className="h-12 w-full rounded-12 border border-input bg-card text-body focus-visible:outline-2 focus-visible:outline-ring aria-invalid:border-destructive"

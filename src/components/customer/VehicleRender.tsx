@@ -12,15 +12,21 @@ function normalize(name: string) {
 type VehicleRenderProps = {
   model?: string
   className?: string
+  preview?: boolean
   loading?: 'eager' | 'lazy'
 }
 
-export function VehicleRender({ model, className, loading }: VehicleRenderProps) {
+export function VehicleRender({ model, className, preview, loading }: VehicleRenderProps) {
   const image = model && images.get(normalize(model))
 
   return (
     <figure className={className}>
-      <img src={image || genericCar} alt="" loading={loading} className="aspect-[9/4] w-full object-contain object-right-bottom" />
+      <img
+        src={image || genericCar}
+        alt=""
+        loading={loading}
+        className={preview ? 'h-auto max-h-full w-auto max-w-full object-contain' : 'aspect-[9/4] w-full object-contain object-right-bottom'}
+      />
       {!image && <figcaption className="mt-4px text-right text-[10px] opacity-75">예시 이미지</figcaption>}
     </figure>
   )
