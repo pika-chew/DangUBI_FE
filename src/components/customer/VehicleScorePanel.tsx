@@ -1,3 +1,4 @@
+import { formatVehicleModel } from '@/utils/vehicleModels'
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Vehicle } from '@/api'
@@ -61,7 +62,7 @@ export function VehicleScorePanel({ vehicles, greeting, children }: { vehicles: 
       )}
       <div className="mt-1 grid md:mt-6 md:grid-cols-[40%_1fr] grid-cols-[minmax(0,1fr)_63%] items-end gap-8px">
         <div className="wrap-anywhere">
-          <p className="text-body-strong md:text-heading-l">{selected.vehicleModel ?? selected.vehicleId}</p>
+          <p className="text-body-strong md:text-heading-l">{selected.vehicleModel ? formatVehicleModel(selected.vehicleModel) : selected.vehicleId}</p>
           {selected.plateNumber && <p className="mt-1 text-caption md:text-body text-hero-muted-foreground">{formatPlateNumber(selected.plateNumber)}</p>}
         </div>
         <VehicleRender model={selected.vehicleModel} className="md:absolute md:right-[4%] md:bottom-[10%] md:w-[53%] md:max-w-[540px]" />

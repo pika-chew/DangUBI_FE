@@ -1,6 +1,5 @@
 import { z } from 'zod'
-
-export const vehicleModels = ['아반떼', '소나타', '제네시스'] as const
+import { vehicleModels } from '@/utils/vehicleModels'
 
 export const vehicleRegistrationSchema = z.object({
   vehicleModel: z.enum(vehicleModels, { error: '차종을 선택해 주세요.' }),
